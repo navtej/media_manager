@@ -61,8 +61,6 @@ dev_dependencies:
   drift_dev: ^2.31.0
   build_runner: ^2.15.1
   riverpod_generator: ^4.0.0+1
-  custom_lint: ^0.8.1
-  riverpod_lint: ^3.1.0
   flutter_launcher_icons: ^0.14.3
 
 flutter_launcher_icons:
