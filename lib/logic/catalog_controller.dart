@@ -478,9 +478,13 @@ final class _CatalogPredicate {
       conditions.add('v.is_offline = 0');
     }
 
-    final searchQuery = criteria.searchQuery.trim().toLowerCase();
+    // A leading "-" negates the search: hide videos the plain query would show.
+    var searchQuery = criteria.searchQuery.trim().toLowerCase();
+    final negate = searchQuery.startsWith('-');
+    if (negate) searchQuery = searchQuery.substring(1).trim();
     if (searchQuery.isNotEmpty) {
       conditions.add(
+        '${negate ? 'NOT ' : ''}'
         '(lower(v.title) LIKE ? OR lower(v.absolute_path) LIKE ?)',
       );
       final pattern = '%$searchQuery%';

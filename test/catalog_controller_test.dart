@@ -60,6 +60,18 @@ void main() {
       );
     }
 
+    final excluded = await catalog.fetch(
+      fixture.criteria(searchQuery: ' -GAM '),
+    );
+    expect(excluded.loadedVideos.map((video) => video.title), [
+      'Alpha',
+      'Beta',
+      'Delta',
+    ]);
+
+    final bareDash = await catalog.fetch(fixture.criteria(searchQuery: '-'));
+    expect(bareDash.totalCount, 4);
+
     final anyMatch = await catalog.fetch(
       fixture.criteria(primaryTags: const <String>['red', 'blue']),
     );
