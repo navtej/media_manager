@@ -54,7 +54,7 @@ abstract class _$WhisperModelCatalogController
   WhisperModelCatalogState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<WhisperModelCatalogState, WhisperModelCatalogState>;
     final element =
@@ -65,6 +65,6 @@ abstract class _$WhisperModelCatalogController
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

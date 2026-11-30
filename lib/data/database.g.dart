@@ -3670,7 +3670,7 @@ final class $$FoldersTableReferences
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.videos,
-    aliasName: $_aliasNameGenerator(db.folders.id, db.videos.folderId),
+    aliasName: 'folders__id__videos__folder_id',
   );
 
   $$VideosTableProcessedTableManager get videosRefs {
@@ -3924,7 +3924,7 @@ class $$FoldersTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$FoldersTable, Folder>(table),
                   $$FoldersTableReferences(db, table, e),
                 ),
               )
@@ -3937,14 +3937,19 @@ class $$FoldersTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (videosRefs)
-                    await $_getPrefetchedData<Folder, $FoldersTable, Video>(
+                    await $_getPrefetchedDataByColumns<
+                      Folder,
+                      $FoldersTable,
+                      Video,
+                      $VideosTable
+                    >(
                       currentTable: table,
                       referencedTable: $$FoldersTableReferences
                           ._videosRefsTable(db),
                       managerFromTypedResult: (p0) =>
                           $$FoldersTableReferences(db, table, p0).videosRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.folderId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'folder_id',
                       typedResults: items,
                     ),
                 ];
@@ -4098,7 +4103,16 @@ class $$LibraryGroupsTableTableManager
                 addedAt: addedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$LibraryGroupsTable, LibraryGroup>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LibraryGroupsTable,
+                    LibraryGroup
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -4161,8 +4175,8 @@ final class $$VideosTableReferences
     extends BaseReferences<_$AppDatabase, $VideosTable, Video> {
   $$VideosTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $FoldersTable _folderIdTable(_$AppDatabase db) => db.folders
-      .createAlias($_aliasNameGenerator(db.videos.folderId, db.folders.id));
+  static $FoldersTable _folderIdTable(_$AppDatabase db) =>
+      db.folders.createAlias('videos__folder_id__folders__id');
 
   $$FoldersTableProcessedTableManager get folderId {
     final $_column = $_itemColumn<int>('folder_id')!;
@@ -4182,7 +4196,7 @@ final class $$VideosTableReferences
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.tags,
-    aliasName: $_aliasNameGenerator(db.videos.id, db.tags.videoId),
+    aliasName: 'videos__id__tags__video_id',
   );
 
   $$TagsTableProcessedTableManager get tagsRefs {
@@ -4200,7 +4214,7 @@ final class $$VideosTableReferences
   static MultiTypedResultKey<$VideoTagsTable, List<VideoTag>>
   _videoTagsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.videoTags,
-    aliasName: $_aliasNameGenerator(db.videos.id, db.videoTags.videoId),
+    aliasName: 'videos__id__video_tags__video_id',
   );
 
   $$VideoTagsTableProcessedTableManager get videoTagsRefs {
@@ -4218,7 +4232,7 @@ final class $$VideosTableReferences
   static MultiTypedResultKey<$VideoSummariesTable, List<VideoSummary>>
   _videoSummariesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.videoSummaries,
-    aliasName: $_aliasNameGenerator(db.videos.id, db.videoSummaries.videoId),
+    aliasName: 'videos__id__video_summaries__video_id',
   );
 
   $$VideoSummariesTableProcessedTableManager get videoSummariesRefs {
@@ -4236,7 +4250,7 @@ final class $$VideosTableReferences
   static MultiTypedResultKey<$VideoVersionsTable, List<VideoVersion>>
   _videoVersionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.videoVersions,
-    aliasName: $_aliasNameGenerator(db.videos.id, db.videoVersions.videoId),
+    aliasName: 'videos__id__video_versions__video_id',
   );
 
   $$VideoVersionsTableProcessedTableManager get videoVersionsRefs {
@@ -4832,8 +4846,10 @@ class $$VideosTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$VideosTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$VideosTable, Video>(table),
+                  $$VideosTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback:
@@ -4887,23 +4903,27 @@ class $$VideosTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (tagsRefs)
-                        await $_getPrefetchedData<Video, $VideosTable, Tag>(
+                        await $_getPrefetchedDataByColumns<
+                          Video,
+                          $VideosTable,
+                          Tag,
+                          $TagsTable
+                        >(
                           currentTable: table,
                           referencedTable: $$VideosTableReferences
                               ._tagsRefsTable(db),
                           managerFromTypedResult: (p0) =>
                               $$VideosTableReferences(db, table, p0).tagsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.videoId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'video_id',
                           typedResults: items,
                         ),
                       if (videoTagsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Video,
                           $VideosTable,
-                          VideoTag
+                          VideoTag,
+                          $VideoTagsTable
                         >(
                           currentTable: table,
                           referencedTable: $$VideosTableReferences
@@ -4914,17 +4934,16 @@ class $$VideosTableTableManager
                                 table,
                                 p0,
                               ).videoTagsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.videoId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'video_id',
                           typedResults: items,
                         ),
                       if (videoSummariesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Video,
                           $VideosTable,
-                          VideoSummary
+                          VideoSummary,
+                          $VideoSummariesTable
                         >(
                           currentTable: table,
                           referencedTable: $$VideosTableReferences
@@ -4935,17 +4954,16 @@ class $$VideosTableTableManager
                                 table,
                                 p0,
                               ).videoSummariesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.videoId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'video_id',
                           typedResults: items,
                         ),
                       if (videoVersionsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Video,
                           $VideosTable,
-                          VideoVersion
+                          VideoVersion,
+                          $VideoVersionsTable
                         >(
                           currentTable: table,
                           referencedTable: $$VideosTableReferences
@@ -4956,10 +4974,8 @@ class $$VideosTableTableManager
                                 table,
                                 p0,
                               ).videoVersionsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.videoId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'video_id',
                           typedResults: items,
                         ),
                     ];
@@ -5009,9 +5025,8 @@ final class $$TagsTableReferences
     extends BaseReferences<_$AppDatabase, $TagsTable, Tag> {
   $$TagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $VideosTable _videoIdTable(_$AppDatabase db) => db.videos.createAlias(
-    $_aliasNameGenerator(db.tags.videoId, db.videos.id),
-  );
+  static $VideosTable _videoIdTable(_$AppDatabase db) =>
+      db.videos.createAlias('tags__video_id__videos__id');
 
   $$VideosTableProcessedTableManager get videoId {
     final $_column = $_itemColumn<int>('video_id')!;
@@ -5216,8 +5231,10 @@ class $$TagsTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$TagsTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$TagsTable, Tag>(table),
+                  $$TagsTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback: ({videoId = false}) {
@@ -5305,7 +5322,7 @@ final class $$TagDefinitionsTableReferences
   static MultiTypedResultKey<$VideoTagsTable, List<VideoTag>>
   _videoTagsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.videoTags,
-    aliasName: $_aliasNameGenerator(db.tagDefinitions.id, db.videoTags.tagId),
+    aliasName: 'tag_definitions__id__video_tags__tag_id',
   );
 
   $$VideoTagsTableProcessedTableManager get videoTagsRefs {
@@ -5508,7 +5525,7 @@ class $$TagDefinitionsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$TagDefinitionsTable, TagDefinition>(table),
                   $$TagDefinitionsTableReferences(db, table, e),
                 ),
               )
@@ -5521,10 +5538,11 @@ class $$TagDefinitionsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (videoTagsRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       TagDefinition,
                       $TagDefinitionsTable,
-                      VideoTag
+                      VideoTag,
+                      $VideoTagsTable
                     >(
                       currentTable: table,
                       referencedTable: $$TagDefinitionsTableReferences
@@ -5535,8 +5553,8 @@ class $$TagDefinitionsTableTableManager
                             table,
                             p0,
                           ).videoTagsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.tagId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'tag_id',
                       typedResults: items,
                     ),
                 ];
@@ -5578,9 +5596,8 @@ final class $$VideoTagsTableReferences
     extends BaseReferences<_$AppDatabase, $VideoTagsTable, VideoTag> {
   $$VideoTagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $VideosTable _videoIdTable(_$AppDatabase db) => db.videos.createAlias(
-    $_aliasNameGenerator(db.videoTags.videoId, db.videos.id),
-  );
+  static $VideosTable _videoIdTable(_$AppDatabase db) =>
+      db.videos.createAlias('video_tags__video_id__videos__id');
 
   $$VideosTableProcessedTableManager get videoId {
     final $_column = $_itemColumn<int>('video_id')!;
@@ -5597,9 +5614,7 @@ final class $$VideoTagsTableReferences
   }
 
   static $TagDefinitionsTable _tagIdTable(_$AppDatabase db) =>
-      db.tagDefinitions.createAlias(
-        $_aliasNameGenerator(db.videoTags.tagId, db.tagDefinitions.id),
-      );
+      db.tagDefinitions.createAlias('video_tags__tag_id__tag_definitions__id');
 
   $$TagDefinitionsTableProcessedTableManager get tagId {
     final $_column = $_itemColumn<int>('tag_id')!;
@@ -5833,7 +5848,7 @@ class $$VideoTagsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$VideoTagsTable, VideoTag>(table),
                   $$VideoTagsTableReferences(db, table, e),
                 ),
               )
@@ -5943,9 +5958,8 @@ final class $$VideoSummariesTableReferences
     super.$_typedResult,
   );
 
-  static $VideosTable _videoIdTable(_$AppDatabase db) => db.videos.createAlias(
-    $_aliasNameGenerator(db.videoSummaries.videoId, db.videos.id),
-  );
+  static $VideosTable _videoIdTable(_$AppDatabase db) =>
+      db.videos.createAlias('video_summaries__video_id__videos__id');
 
   $$VideosTableProcessedTableManager get videoId {
     final $_column = $_itemColumn<int>('video_id')!;
@@ -6254,7 +6268,7 @@ class $$VideoSummariesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$VideoSummariesTable, VideoSummary>(table),
                   $$VideoSummariesTableReferences(db, table, e),
                 ),
               )
@@ -6354,9 +6368,8 @@ final class $$VideoVersionsTableReferences
     super.$_typedResult,
   );
 
-  static $VideosTable _videoIdTable(_$AppDatabase db) => db.videos.createAlias(
-    $_aliasNameGenerator(db.videoVersions.videoId, db.videos.id),
-  );
+  static $VideosTable _videoIdTable(_$AppDatabase db) =>
+      db.videos.createAlias('video_versions__video_id__videos__id');
 
   $$VideosTableProcessedTableManager get videoId {
     final $_column = $_itemColumn<int>('video_id')!;
@@ -6672,7 +6685,7 @@ class $$VideoVersionsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$VideoVersionsTable, VideoVersion>(table),
                   $$VideoVersionsTableReferences(db, table, e),
                 ),
               )
