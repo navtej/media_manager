@@ -73,6 +73,9 @@ class CatalogSelectionController extends Notifier<CatalogSelectionState> {
           CatalogSelectionMode.durationShortest ||
           CatalogSelectionMode.durationLongest =>
             'matching videos with a known duration',
+          CatalogSelectionMode.addedLatest ||
+          CatalogSelectionMode.addedOldest =>
+            'matching videos with a known added date',
         };
         ref
             .read(statusMessageProvider.notifier)

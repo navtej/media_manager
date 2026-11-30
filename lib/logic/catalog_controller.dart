@@ -22,6 +22,8 @@ enum CatalogSelectionMode {
   sizeSmallest,
   durationShortest,
   durationLongest,
+  addedLatest,
+  addedOldest,
 }
 
 final class CatalogCriteria {
@@ -188,15 +190,20 @@ final class CatalogQueryModule {
         'ORDER BY v.duration ASC, v.id ASC',
       CatalogSelectionMode.durationLongest =>
         'ORDER BY v.duration DESC, v.id ASC',
+      CatalogSelectionMode.addedLatest =>
+        'ORDER BY v.file_created_at DESC, v.id ASC',
+      CatalogSelectionMode.addedOldest =>
+        'ORDER BY v.file_created_at ASC, v.id ASC',
     };
-    final metric = switch (mode) {
-      CatalogSelectionMode.random => null,
+    final metricClause = switch (mode) {
+      CatalogSelectionMode.random => '',
       CatalogSelectionMode.sizeLargest ||
-      CatalogSelectionMode.sizeSmallest => 'v.size',
+      CatalogSelectionMode.sizeSmallest => ' AND v.size > 0',
       CatalogSelectionMode.durationShortest ||
-      CatalogSelectionMode.durationLongest => 'v.duration',
+      CatalogSelectionMode.durationLongest => ' AND v.duration > 0',
+      CatalogSelectionMode.addedLatest ||
+      CatalogSelectionMode.addedOldest => ' AND v.file_created_at IS NOT NULL',
     };
-    final metricClause = metric == null ? '' : ' AND $metric > 0';
     final rows = await database
         .customSelect(
           'SELECT v.id FROM videos v ${predicate.whereClause}$metricClause '

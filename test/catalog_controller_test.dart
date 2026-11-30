@@ -167,6 +167,29 @@ void main() {
       };
       expect(shortest.map((id) => shortestById[id]!.title), ['Alpha', 'Beta']);
 
+      Future<List<String>> titlesFor(CatalogSelectionMode mode) async {
+        final ids = await catalog.selectVideoIds(
+          criteria: criteria,
+          mode: mode,
+          count: 4,
+        );
+        final videos = await fixture.db.videosDao.getVideosByIds(ids);
+        final byId = {for (final video in videos) video.id: video};
+        return ids.map((id) => byId[id]!.title).toList();
+      }
+
+      // Beta has no added date and is excluded from date-ranked modes.
+      expect(await titlesFor(CatalogSelectionMode.addedLatest), [
+        'Alpha',
+        'Delta',
+        'Gamma',
+      ]);
+      expect(await titlesFor(CatalogSelectionMode.addedOldest), [
+        'Gamma',
+        'Delta',
+        'Alpha',
+      ]);
+
       final full = await catalog.fetch(fixture.criteria());
       final delta = full.loadedVideos.singleWhere(
         (video) => video.title == 'Delta',
@@ -346,6 +369,7 @@ final class _CatalogFixture {
       db,
       folderId: firstPublicFolderId,
       title: 'Alpha',
+      createdAt: DateTime(2024, 3),
       duration: 10,
       size: 100,
       favorite: true,
@@ -364,6 +388,7 @@ final class _CatalogFixture {
       db,
       folderId: secondPublicFolderId,
       title: 'Gamma',
+      createdAt: DateTime(2024, 1),
       duration: 30,
       size: 300,
       favorite: true,
@@ -373,6 +398,7 @@ final class _CatalogFixture {
       db,
       folderId: secondPublicFolderId,
       title: 'Delta',
+      createdAt: DateTime(2024, 2),
       duration: 40,
       size: 400,
       tags: const <String>['green', 'common'],
@@ -430,6 +456,7 @@ Future<void> _insertVideo(
   required List<String> tags,
   bool favorite = false,
   bool offline = false,
+  DateTime? createdAt,
 }) async {
   final path = '/$folderId/$title.mp4';
   await db.videosDao.insertVideo(
@@ -441,6 +468,7 @@ Future<void> _insertVideo(
       size: drift.Value(size),
       isFavorite: drift.Value(favorite),
       isOffline: drift.Value(offline),
+      fileCreatedAt: drift.Value(createdAt),
     ),
   );
   final video = (await db.videosDao.getVideoByPath(path))!;
