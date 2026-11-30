@@ -29,6 +29,28 @@ enum VideoConversionStatus {
   cancelled,
 }
 
+/// A short label for the time a conversion still needs, such as
+/// "About 12 min left".
+String formatConversionTimeLeft(Duration remaining) {
+  final minutes = (remaining.inSeconds / 60).ceil();
+  if (minutes <= 1) return 'Less than a minute left';
+  if (minutes < 60) return 'About $minutes min left';
+  final hours = minutes ~/ 60;
+  final rest = minutes % 60;
+  return rest == 0 ? 'About $hours h left' : 'About $hours h $rest min left';
+}
+
+/// Time left at the average rate since the attempt started, or null while
+/// too little has been converted for a steady estimate.
+Duration? estimateConversionRemaining(Duration elapsed, double progress) {
+  if (progress < 0.01 ||
+      progress >= 1 ||
+      elapsed < const Duration(seconds: 3)) {
+    return null;
+  }
+  return elapsed * ((1 - progress) / progress);
+}
+
 class VideoConversionJob {
   const VideoConversionJob({
     required this.id,
@@ -39,6 +61,7 @@ class VideoConversionJob {
     this.isPrivate = false,
     this.status = VideoConversionStatus.queued,
     this.progress,
+    this.remaining,
     this.message,
     this.outputPath,
   });
@@ -56,6 +79,9 @@ class VideoConversionJob {
 
   /// Fraction of the source processed, when known.
   final double? progress;
+
+  /// Estimated time left in the conversion, from the rate measured so far.
+  final Duration? remaining;
 
   /// Detail for the current status: a step, an error or the result.
   final String? message;
@@ -90,8 +116,11 @@ class VideoConversionJob {
     return switch (status) {
       VideoConversionStatus.queued => 'Queued',
       VideoConversionStatus.preparing => 'Preparing',
-      VideoConversionStatus.converting =>
+      VideoConversionStatus.converting => [
         percent == null ? 'Converting' : 'Converting $percent%',
+        if (remaining case final remaining?)
+          formatConversionTimeLeft(remaining),
+      ].join(' · '),
       VideoConversionStatus.finalizing => 'Finishing',
       VideoConversionStatus.completed => 'Done',
       VideoConversionStatus.failed => 'Failed',
@@ -103,6 +132,8 @@ class VideoConversionJob {
     VideoConversionStatus? status,
     double? progress,
     bool clearProgress = false,
+    Duration? remaining,
+    bool clearRemaining = false,
     String? message,
     bool clearMessage = false,
     String? outputPath,
@@ -116,6 +147,9 @@ class VideoConversionJob {
       isPrivate: isPrivate,
       status: status ?? this.status,
       progress: clearProgress ? null : progress ?? this.progress,
+      remaining: clearRemaining || clearProgress
+          ? null
+          : remaining ?? this.remaining,
       message: clearMessage ? null : message ?? this.message,
       outputPath: outputPath ?? this.outputPath,
     );
@@ -246,6 +280,10 @@ class VideoConversionController extends Notifier<VideoConversionState> {
   bool _workerRunning = false;
   Completer<void>? _workerDone;
   VideoTranscodeTask? _activeTask;
+
+  /// Time spent in the current encoder attempt, for the remaining-time
+  /// estimate.
+  final Stopwatch _attemptClock = Stopwatch();
   Completer<void>? _runningJobDone;
   final Set<int> _cancelRequested = <int>{};
   bool _shuttingDown = false;
@@ -523,9 +561,13 @@ class VideoConversionController extends Notifier<VideoConversionState> {
         (job) => job.copyWith(
           status: VideoConversionStatus.converting,
           progress: 0,
+          clearRemaining: true,
           message: encoder.label,
         ),
       );
+      _attemptClock
+        ..reset()
+        ..start();
       final task = ref
           .read(videoTranscoderProvider)
           .start(
@@ -584,7 +626,13 @@ class VideoConversionController extends Notifier<VideoConversionState> {
     if (job == null || job.status != VideoConversionStatus.converting) return;
     // Statistics arrive twice a second; only whole percents change the UI.
     if (job.percent == (progress * 100).floor()) return;
-    _update(jobId, (job) => job.copyWith(progress: progress));
+    _update(
+      jobId,
+      (job) => job.copyWith(
+        progress: progress,
+        remaining: estimateConversionRemaining(_attemptClock.elapsed, progress),
+      ),
+    );
   }
 
   Future<void> _discard(

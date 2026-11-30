@@ -199,6 +199,50 @@ void main() {
     expect(fixture.state.jobs, isEmpty);
   });
 
+  test('estimates time left from the rate so far', () {
+    expect(
+      estimateConversionRemaining(const Duration(seconds: 2), 0.5),
+      isNull,
+    );
+    expect(
+      estimateConversionRemaining(const Duration(minutes: 1), 0.005),
+      isNull,
+    );
+    expect(
+      estimateConversionRemaining(const Duration(minutes: 2), 0.25),
+      const Duration(minutes: 6),
+    );
+    expect(
+      formatConversionTimeLeft(const Duration(seconds: 40)),
+      'Less than a minute left',
+    );
+    expect(
+      formatConversionTimeLeft(const Duration(minutes: 5, seconds: 10)),
+      'About 6 min left',
+    );
+    expect(
+      formatConversionTimeLeft(const Duration(hours: 2)),
+      'About 2 h left',
+    );
+    expect(
+      formatConversionTimeLeft(const Duration(minutes: 75)),
+      'About 1 h 15 min left',
+    );
+    const job = VideoConversionJob(
+      id: 1,
+      videoId: 1,
+      title: 'clip',
+      preset: VideoResolutionPreset.sd480,
+      keepSource: true,
+      status: VideoConversionStatus.converting,
+      progress: 0.42,
+      remaining: Duration(minutes: 3),
+    );
+    expect(job.statusText, 'Converting 42% · About 3 min left');
+    expect(job.copyWith(progress: 0).remaining, const Duration(minutes: 3));
+    expect(job.copyWith(clearRemaining: true).remaining, isNull);
+  });
+
   test('hides private titles in the status line while locked', () {
     const state = VideoConversionState(
       jobs: [
